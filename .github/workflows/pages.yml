@@ -15,8 +15,8 @@ jobs:
       - run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://hqbomlaelkxziyuhymtd.supabase.co' }}
+          NEXT_PUBLIC_SUPABASE_KEY: ${{ vars.SUPABASE_KEY || 'sb_publishable_TqN_LEZcjxieZs_dwZwtPg_SbgMJ73G' }}
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with: { path: out }
