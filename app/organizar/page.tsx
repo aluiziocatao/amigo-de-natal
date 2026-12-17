@@ -54,6 +54,17 @@ function Painel() {
     if (ok) { setForm({ ...vazio, responsavel_id: ehCrianca ? form.responsavel_id : "" }); }
   }
 
+  function desvincular(d: Participante) {
+    const zap = prompt(`WhatsApp de ${d.nome} (com DDD). Ela passa a receber o resultado no próprio WhatsApp:`);
+    if (!zap) return;
+    acao(() => rpc("admin_desvincular", { p_evento: e, p_key: k, p_id: d.id, p_whatsapp: zap, p_novo_responsavel: null }));
+  }
+
+  function retirar(p: Participante) {
+    if (!confirm(`Tirar ${p.nome} do sorteio? Quem tinha tirado ${p.nome} passa a ficar com o amigo dela, e só essa pessoa precisa receber o link de novo. Como você vai reenviar, dá para deduzir quem tinha tirado ${p.nome}.`)) return;
+    acao(() => rpc("admin_retirar_do_sorteio", { p_evento: e, p_key: k, p_id: p.id }));
+  }
+
   function editar(p: Participante) {
     setEhCrianca(!!p.responsavel_id);
     setForm({ id: p.id, nome: p.nome, whatsapp: formatarZap(p.whatsapp), responsavel_id: p.responsavel_id || "", participa: p.participa });
@@ -127,6 +138,8 @@ function Painel() {
                   <button className="sec peq" onClick={() => editar(r)}>Editar</button>
                   <button className="perigo peq" disabled={ocupado} onClick={() => acao(() => rpc("admin_remover_participante", { p_evento: e, p_key: k, p_id: r.id }))}>Remover</button>
                 </>}
+                {sorteado && r.participa && deps.length === 0 &&
+                  <button className="perigo peq" disabled={ocupado} onClick={() => retirar(r)}>Tirar do sorteio</button>}
               </li>,
               ...deps.map((d) => (
                 <li key={d.id} className="dep">
@@ -135,6 +148,10 @@ function Painel() {
                   {!sorteado && <>
                     <button className="sec peq" onClick={() => editar(d)}>Editar</button>
                     <button className="perigo peq" disabled={ocupado} onClick={() => acao(() => rpc("admin_remover_participante", { p_evento: e, p_key: k, p_id: d.id }))}>Remover</button>
+                  </>}
+                  {sorteado && <>
+                    <button className="sec peq" disabled={ocupado} onClick={() => desvincular(d)}>Desvincular</button>
+                    <button className="perigo peq" disabled={ocupado} onClick={() => retirar(d)}>Tirar do sorteio</button>
                   </>}
                 </li>
               )),
@@ -157,7 +174,7 @@ function Painel() {
       ) : (
         <>
           <h2>Enviar pelo WhatsApp</h2>
-          <div className="ok">Sorteio feito. Toque em “Enviar” em cada contato: o WhatsApp abre com a mensagem pronta, é só mandar.</div>
+          <div className="ok">Sorteio feito. Toque em “Enviar” em cada contato: o WhatsApp abre com a mensagem pronta, é só mandar. Depois de uma mudança, quem precisa receber de novo volta para “não enviado”.</div>
           <div className="card"><ul className="lista">
             {dados.envios.map((env) => (
               <li key={env.contato_id}>
