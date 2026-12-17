@@ -1,8 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 
 // Chave pública (publishable/anon). As tabelas ficam fechadas; o app só chama funções seguras.
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const key = process.env.NEXT_PUBLIC_SUPABASE_KEY!;
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://hqbomlaelkxziyuhymtd.supabase.co";
+const key = process.env.NEXT_PUBLIC_SUPABASE_KEY || "sb_publishable_TqN_LEZcjxieZs_dwZwtPg_SbgMJ73G";
 
 export const supabase = createClient(url, key, { auth: { persistSession: false } });
 
